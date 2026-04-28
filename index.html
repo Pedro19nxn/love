@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Te amo mi amorrr</title>
+
+<style>
+body{
+margin:0;
+background:black;
+overflow:hidden;
+font-family:Arial;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+flex-direction:column;
+color:white;
+touch-action:none;
+position:relative;
+}
+
+h1{
+color:#ff007f;
+text-shadow:0 0 10px #ff007f,0 0 20px #ff007f;
+margin-bottom:25px;
+text-align:center;
+z-index:2;
+}
+
+.scene{
+width:220px;
+height:220px;
+perspective:900px;
+z-index:2;
+}
+
+.cube{
+width:100%;
+height:100%;
+position:relative;
+transform-style:preserve-3d;
+cursor:grab;
+transition:transform 0.1s linear;
+}
+
+.face{
+position:absolute;
+width:220px;
+height:220px;
+border:2px solid #ff007f;
+box-shadow:0 0 15px #ff007f;
+background-size:cover;
+background-position:center;
+}
+
+.front{transform:rotateY(0deg) translateZ(110px);background-image:url('WhatsApp Image 2026-04-17 at 12.47.11 PM (1).jpeg');}
+.back{transform:rotateY(180deg) translateZ(110px);background-image:url('WhatsApp Image 2026-04-17 at 12.47.11 PM.jpeg');}
+.right{transform:rotateY(90deg) translateZ(110px);background-image:url('IMG-20260122-WA0015-fotor-enhance-20260415215102.jpg');}
+.left{transform:rotateY(-90deg) translateZ(110px);background-image:url('IMG-20251211-WA0053-fotor-enhance-20260415213815.jpg');}
+.top{transform:rotateX(90deg) translateZ(110px);background-image:url('IMG-20251211-WA0051-fotor-enhance-20260415212931.jpg');}
+.bottom{transform:rotateX(-90deg) translateZ(110px);background-image:url('IMG-20260122.jpg');}
+
+.heart{
+position:absolute;
+pointer-events:none;
+animation:fall linear infinite;
+opacity:.45;
+z-index:1;
+}
+
+@keyframes fall{
+0%{transform:translateY(-120px) scale(.8);opacity:0;}
+20%{opacity:.45;}
+100%{transform:translateY(110vh) scale(1.2);opacity:0;}
+}
+
+.glow{
+position:absolute;
+width:8px;
+height:8px;
+border-radius:50%;
+background:#ff4da6;
+box-shadow:0 0 12px #ff4da6;
+opacity:.4;
+animation:float 6s linear infinite;
+z-index:1;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh);}
+100%{transform:translateY(-100px);}
+}
+
+button{
+margin-top:40px;
+padding:12px 28px;
+border:none;
+border-radius:25px;
+background:#ff007f;
+color:white;
+font-size:16px;
+box-shadow:0 0 15px #ff007f;
+z-index:2;
+cursor:pointer;
+}
+
+#contador{
+margin-top:15px;
+font-size:18px;
+color:#fff;
+text-shadow:0 0 10px #ff007f;
+z-index:2;
+text-align:center;
+}
+
+#cartaBox{
+display:none;
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:rgba(0,0,0,.92);
+border:2px solid #ff007f;
+border-radius:20px;
+padding:25px;
+width:80%;
+max-width:320px;
+text-align:center;
+z-index:99;
+box-shadow:0 0 20px #ff007f;
+}
+
+#cartaBox h2{
+color:#ff4da6;
+margin-top:0;
+}
+
+#cerrarCarta{
+margin-top:15px;
+}
+</style>
+</head>
+<body>
+
+<h1>Te amo mi amor ❤️</h1>
+
+<div class="scene">
+<div class="cube" id="cube">
+<div class="face front"></div>
+<div class="face back"></div>
+<div class="face right"></div>
+<div class="face left"></div>
+<div class="face top"></div>
+<div class="face bottom"></div>
+</div>
+</div>
+
+<button id="btnMusic">▶ Bb</button>
+
+<button onclick="abrirCarta()">💌 Carta</button>
+
+<div id="contador"></div>
+
+<div id="cartaBox">
+<h2>Para Ti ❤️</h2>
+<p>
+365 días han pasado y sigo amandote como desde el inicio.
+Pero me basto con días para enamorarme, Y ahora te has vuelto todo para mí vida.
+Gracias por dejarme estar contigo y vamos por muchísimos más años juntos. ❤️❤️❤️❤️
+</p>
+<button id="cerrarCarta" onclick="cerrarCarta()">Cerrar</button>
+</div>
+
+<audio id="music" loop>
+<source src="Ya Borracho.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// corazones
+for(let i=0;i<55;i++){
+let heart=document.createElement("div");
+heart.className="heart";
+heart.innerHTML="❤️";
+heart.style.left=Math.random()*100+"vw";
+heart.style.fontSize=(22+Math.random()*28)+"px";
+heart.style.animationDuration=(4+Math.random()*5)+"s";
+heart.style.animationDelay=Math.random()*5+"s";
+document.body.appendChild(heart);
+}
+
+// luces rosas
+for(let i=0;i<25;i++){
+let glow=document.createElement("div");
+glow.className="glow";
+glow.style.left=Math.random()*100+"vw";
+glow.style.animationDuration=(4+Math.random()*5)+"s";
+glow.style.animationDelay=Math.random()*5+"s";
+document.body.appendChild(glow);
+}
+
+// cubo interactivo
+const cube = document.getElementById("cube");
+let rotateX = -20;
+let rotateY = 30;
+let dragging = false;
+let startX, startY;
+
+cube.style.transform=`rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+cube.addEventListener("mousedown", e=>{
+dragging=true;
+startX=e.clientX;
+startY=e.clientY;
+});
+
+document.addEventListener("mouseup", ()=>dragging=false);
+
+document.addEventListener("mousemove", e=>{
+if(!dragging) return;
+let dx=e.clientX-startX;
+let dy=e.clientY-startY;
+rotateY += dx*0.5;
+rotateX -= dy*0.5;
+cube.style.transform=`rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+startX=e.clientX;
+startY=e.clientY;
+});
+
+cube.addEventListener("touchstart", e=>{
+dragging=true;
+startX=e.touches[0].clientX;
+startY=e.touches[0].clientY;
+});
+
+document.addEventListener("touchend", ()=>dragging=false);
+
+document.addEventListener("touchmove", e=>{
+if(!dragging) return;
+let dx=e.touches[0].clientX-startX;
+let dy=e.touches[0].clientY-startY;
+rotateY += dx*0.5;
+rotateX -= dy*0.5;
+cube.style.transform=`rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+startX=e.touches[0].clientX;
+startY=e.touches[0].clientY;
+});
+
+// música
+const music = document.getElementById("music");
+const btnMusic = document.getElementById("btnMusic");
+
+btnMusic.addEventListener("click", async ()=>{
+if(music.paused){
+await music.play();
+btnMusic.innerHTML="⏸ Pausar";
+}else{
+music.pause();
+btnMusic.innerHTML="▶ Bb";
+}
+});
+
+// carta
+function abrirCarta(){
+document.getElementById("cartaBox").style.display="block";
+}
+
+function cerrarCarta(){
+document.getElementById("cartaBox").style.display="none";
+}
+
+// contador desde 14/04/25
+function actualizarContador(){
+const inicio = new Date("2025-04-14T00:00:00");
+const ahora = new Date();
+
+let diff = ahora - inicio;
+
+let dias = Math.floor(diff / (1000*60*60*24));
+let horas = Math.floor((diff / (1000*60*60)) % 24);
+let minutos = Math.floor((diff / (1000*60)) % 60);
+
+document.getElementById("contador").innerHTML =
+"💖 Juntos desde hace<br>" +
+dias + " días " + horas + " horas " + minutos + " min";
+}
+
+setInterval(actualizarContador,1000);
+actualizarContador();
+</script>
+
+</body>
+</html>
